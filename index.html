@@ -2660,13 +2660,13 @@ function yMkOrd(){const ord={};for(const it of yAllRaw()){const c=it.q&&it.q.c||
 const yOrd=it=>(YX&&YX.ord&&YX.ord[it.key]&&YX.ord[it.key].length==it.q.c.length)?YX.ord[it.key]:it.q.c.map((_,j)=>j);
 const yAnsIdx=it=>yOrd(it).indexOf(it.q.a);
 function yStart(m,ok,f){if(P[YK+"run"]&&!ok)return yAsk("เริ่มใหม่? คำตอบของรอบที่ค้างไว้จะหายไป",()=>yStart(m,1,f||""));const mins=m=="exam"?(+(document.getElementById("ymin")?.value)??0):0;const end=m=="exam"&&mins>0?Date.now()+mins*6e4:0;const ord=yMkOrd();YX={m,f:f||"",i:0,ans:{},ord,fin:false,end};P[YK+"run"]={m,f:f||"",i:0,ans:{},ord,rem:end?end-Date.now():0};YH=0;YP=0;YLC=null;save();render();if(end)yTick();window.scrollTo(0,0)}
-function yResume(){const R=P[YK+"run"],end=R.m=="exam"&&R.rem>0?Date.now()+R.rem:0;YX={m:R.m,f:R.f||"",i:Math.min(R.i||0,Math.max(0,yAll(R.f||"").length-1)),ans:{...R.ans},ord:R.ord||yMkOrd(),fin:false,end};YH=0;YP=0;YLC=null;render();if(end)yTick();window.scrollTo(0,0)}
+function yResume(){const R=P[YK+"run"];if(!R)return;const end=R.m=="exam"&&R.rem>0?Date.now()+R.rem:0;YX={m:R.m,f:R.f||"",i:Math.min(R.i||0,Math.max(0,yAll(R.f||"").length-1)),ans:{...R.ans},ord:R.ord||yMkOrd(),fin:false,end};YH=0;YP=0;YLC=null;render();if(end)yTick();window.scrollTo(0,0)}
 function ySave(){if(YX&&!YX.fin){const rem=YX.end?Math.max(0,YX.end-Date.now()):0;P[YK+"run"]={m:YX.m,f:YX.f||"",i:YX.i,ans:YX.ans,ord:YX.ord,rem};save()}}
-function yGo(i){YX.i=i;YP=0;ySave();render();window.scrollTo(0,0)}
+function yGo(i){if(!YX)return;const A=yAll();if(!A.length)return;YX.i=Math.max(0,Math.min(i,A.length-1));YP=0;ySave();render();window.scrollTo(0,0)}
 function yAddScroll(){setTimeout(()=>{const e=document.querySelector(".y-case .y-add:last-child"),t=e&&e.parentElement;if(t)t.scrollTop=e.offsetTop-t.offsetTop-6},0)}
 function yCls(it,cur){const a=YX.ans[it.key];let cl=cur?"cur ":"";if(a!=null)cl+=YX.m=="practice"?(a==yAnsIdx(it)?"r":"w"):"done";return cl}
 
-function yNav(){const A=yAll(),pr=YX.m=="practice";return `<div class="y-nav"><h4>Quiz navigation · ${Object.keys(YX.ans).length}/${A.length}</h4><div class="y-grid">${A.map((it,g)=>{const a=YX.ans[it.key];let cl=g==YX.i?"cur ":"";if(a!=null)cl+=pr?(a==yAnsIdx(it)?"r":"w"):"done";return `<button class="y-box ${cl}" title="${yLbl(it.c)}" onclick="yGo(${g})"><span>${g+1}</span><i></i></button>`}).join("")}</div>
+function yNav(){const A=yAll(),pr=YX.m=="practice";return `<div class="y-nav"><h4>Quiz navigation · ${Object.keys(YX.ans).length}/${A.length}</h4><div class="y-grid">${A.map((it,g)=>{const a=YX.ans[it.key];let cl=g==YX.i?"cur ":"";if(a!=null)cl+=pr?(a==yAnsIdx(it)?"r":"w"):"done";if(typeof yIsSt=="function"&&yIsSt(it))cl+=" st";return `<button class="y-box ${cl}" title="${yLbl(it.c)}" onclick="yGo(${g})"><span>${g+1}</span><i></i></button>`}).join("")}</div>
 <button class="y-lk" onclick="yFin()">ส่ง/จบชุด …</button><button class="y-lk rs" onclick="yRestart()">↺ เริ่มทำใหม่</button></div>`}
 function yRestart(m0,ok){if(!ok)return yAsk("เริ่มทำใหม่ทั้งชุด? คำตอบทั้งหมดของรอบนี้จะหายไป",()=>yRestart(m0,1));const m=m0||(YX?YX.m:"practice"),ord=yMkOrd();YX={m,f:(YX&&YX.f)||"",i:0,ans:{},ord,fin:false};P[YK+"run"]={m,f:YX.f,i:0,ans:{},ord};YH=0;YP=0;YLC=null;save();render();window.scrollTo(0,0)}
 function yPicker(){return `<div class="bar" style="align-items:center;margin-bottom:8px"><button class="btn g" onclick="YP=0;render()">◀ กลับไปข้อที่ทำอยู่</button></div>`+yNav()}
@@ -2678,7 +2678,7 @@ if(X.end)setTimeout(yTick,0);return `<div class="y-wrap"><div><div class="bar" s
 <div class="pb"><i style="width:${Object.keys(X.ans).length/A.length*100}%"></i></div>
 <div class="row">${X.i>0?`<button class="btn g" onclick="yGo(${X.i-1})">◀ ก่อนหน้า</button>`:""}${last?`<button class="btn" onclick="yFin()">ส่ง/จบชุด</button>`:`<button class="btn" onclick="yGo(${X.i+1})">${a==null?"ข้าม ▶":"ถัดไป ▶"}</button>`}</div>
 ${c.stem?`<div class="y-case ${YH?"min":""}"><div class="y-hd"><span>📋 กรณีศึกษาที่ ${c.id} <span class="mu">· ข้อ ${it.k+1}/${c.qs.length} ของกรณีศึกษานี้</span></span><button onclick="YH=!YH;render()">${YH?"แสดงโจทย์":"ย่อ"}</button></div><div class="y-tx">${c.stem}${ad.map(x=>`<div class="y-add"><b>${esc(x.label)}</b>${x.text}</div>`).join("")}</div></div>`:`<div class="mu" style="margin:2px 0 8px;font-weight:700">📝 ข้อเดี่ยว · ข้อ ${it.k+1}/${c.qs.length}</div>`}
-<div class="card"><div class="y-q">${X.i+1}. ${q.q}</div></div><div class="y-opts">`+
+<div class="card"><div class="y-q">${X.i+1}. ${String(q.q||"").replace(/^\d+\.\s*/,"")}</div></div><div class="y-opts">`+
 ord.map((origJ,j)=>{const o=q.c[origJ];let cl="";if(sh){if(j==ansI)cl="right";else if(j==a)cl="wrong"}else if(a==j)cl="sel";return `<button class="opt ${cl}" ${sh?"disabled":""} onclick="yPick(${j})">${L[j]}. ${esc(o)}</button>`}).join("")+
 `</div>`+(sh?`<div class="card"><b>${a==ansI?"✅ ถูกต้อง":"❌ ไม่ถูกต้อง · เฉลย "+L[ansI]+"."}</b> <span class="tag">${esc(q.t)}</span><div class="y-ex">${esc(q.e)}</div></div>`:"")+
 `</div>${yNav()}</div>`}
@@ -2724,8 +2724,7 @@ const yStK=()=>YK+"star";
 const yStO=()=>{const k=yStK();P[k]=P[k]||{};return P[k]};
 const yIsSt=it=>!!(P[yStK()]||{})[it.key];
 function yStar(){const it=yAll()[YX.i],o=yStO();if(o[it.key])delete o[it.key];else o[it.key]=1;ySave();save();render()}
-function yNav(){const A=yAll(),pr=YX.m=="practice";return `<div class="y-nav"><h4>Quiz navigation · ${Object.keys(YX.ans).length}/${A.length}</h4><div class="y-grid">${A.map((it,g)=>{const a=YX.ans[it.key];let cl=g==YX.i?"cur ":"";if(a!=null)cl+=pr?(a==it.q.a?"r":"w"):"done";if(yIsSt(it))cl+=" st";return `<button class="y-box ${cl}" title="${yLbl(it.c)}" onclick="yGo(${g})"><span>${g+1}</span><i></i></button>`}).join("")}</div>
-<button class="y-lk" onclick="yFin()">ส่ง/จบชุด …</button><button class="y-lk rs" onclick="yRestart()">↺ เริ่มทำใหม่</button></div>`}
+
 const _yRun=yRun;
 yRun=function(){const h=_yRun();if(!YX||YX.fin||YP)return h;const it=yAll()[YX.i],on=yIsSt(it);return h.replace('<div class="card"><div class="y-q">',`<div class="card"><button class="y-stb ${on?"on":""}" onclick="yStar()">${on?"⭐ ติดดาวแล้ว":"☆ ติดดาว"}</button><div class="y-q">`)};
 const _yPicker=yPicker;
