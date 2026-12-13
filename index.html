@@ -67,8 +67,8 @@ details.nt>summary::after{content:"▾";position:absolute;right:0;top:0;color:va
 .nl{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
 .ni{background:var(--sf);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 3px rgba(20,25,43,.05)}
 .ni{position:relative;padding-right:34px}.ni .del{position:absolute;top:10px;right:10px}.ni:active{transform:scale(.99)}.ni b{font-size:15px;line-height:1.45}.ni .mu{font-size:12.5px;line-height:1.5}
-#rd{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column}#rd[hidden]{display:none!important}
-.rh{display:flex;align-items:center;gap:8px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--sf);border-bottom:1px solid var(--bd)}
+#rd{position:fixed;top:var(--hdr-h);left:0;right:0;bottom:0;z-index:40;background:var(--bg);display:flex;flex-direction:column}#rd[hidden]{display:none!important}
+.rh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--sf);border-bottom:1px solid var(--bd)}
 .rh .tt{flex:1;min-width:0}.rh .tt b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib,.btn,#hlb button{touch-action:manipulation}.ib{border:1px solid var(--bd);background:var(--sf);color:var(--tx);border-radius:12px;min-width:42px;height:42px;font:inherit;font-size:16px;cursor:pointer;padding:0 10px}.ib:disabled{opacity:.35}
 .rb{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px}
@@ -369,7 +369,7 @@ const save=()=>{try{localStorage.setItem(DEV_KEY,JSON.stringify({P}))}catch(e){i
 function curDM(){return P.dm||(window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
 function togDM(){P.dm=curDM()=="dark"?"light":"dark";save();render()}
 function applyTh(){document.documentElement.style.setProperty("--ac","#0f766e");document.documentElement.style.setProperty("--g","linear-gradient(135deg,#0f766e,#4f46e5)");document.documentElement.style.setProperty("--ac2","color-mix(in srgb,#0f766e 12%,transparent)");document.documentElement.dataset.theme=curDM()}
-function go(t){tab=t;render();window.scrollTo(0,0)}
+function go(t){if(typeof closeRd==="function"&&document.getElementById("rd")&&!document.getElementById("rd").hidden)closeRd();tab=t;render();window.scrollTo(0,0)}
 function expBackup(){
   const blob=new Blob([JSON.stringify({version:3,exportedAt:new Date().toISOString(),C:{notes:C.notes},P},null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),el=document.createElement("a");
